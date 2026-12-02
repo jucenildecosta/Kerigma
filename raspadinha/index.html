@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raspadinha Kerigma Modas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: coluna única centrada, tela de cadastro -> raspadinha -> resultado, tudo no mesmo cartão. */
+:root{
+  --ink:#050505; --panel:#0f0e0b; --line:#2b2517;
+  --gold:#b08d3c; --gold-hi:#e7c872; --gold-lo:#7d6226;
+  --text:#f1ead9; --muted:#a79d84; --bad:#e2735f;
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:'Jost',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--ink);color:var(--text);font-family:var(--sans)}
+body{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex;justify-content:center;
+  background:radial-gradient(ellipse at 50% -10%,#1d1708 0,#050505 60%)}
+main{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.logo{width:min(250px,70%);height:auto;display:block;margin-top:-30px;margin-bottom:-40px}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,8vw,38px);line-height:1.05;margin:0;text-align:center;color:var(--gold-hi);text-wrap:balance}
+.lead{margin:0;text-align:center;color:var(--muted);font-weight:300;line-height:1.5;max-width:34ch}
+.card{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px 20px;display:flex;flex-direction:column;gap:16px}
+label{display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+input{font:inherit;font-size:17px;letter-spacing:0;text-transform:none;color:var(--text);background:#080807;border:1px solid var(--line);border-radius:4px;padding:13px 14px;width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.btn{font:inherit;font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:14px;border:0;border-radius:4px;padding:15px 18px;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#1a1405;text-align:center;text-decoration:none;display:block}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--gold-hi);border:1px solid var(--gold-lo)}
+.fine{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5;text-align:center}
+.err{margin:0;color:var(--bad);font-size:14px;min-height:1.2em;text-align:center}
+.hint{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-align:center}
+
+/* Raspadinha */
+.scratch{position:relative;width:100%;aspect-ratio:16/10;border-radius:6px;overflow:hidden;border:1px solid var(--gold-lo);background:#0a0905}
+.prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:radial-gradient(circle at 50% 40%,#2a210c,#0a0905 70%)}
+.prize small{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.prize strong{font-family:var(--serif);font-weight:600;font-size:clamp(64px,22vw,92px);line-height:1;color:var(--gold-hi)}
+.prize span{font-family:var(--serif);font-size:22px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+#foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .7s}
+#foil.gone{opacity:0;pointer-events:none}
+
+.coupon{border:1px dashed var(--gold);border-radius:4px;padding:14px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.coupon .code{font-family:var(--serif);font-size:32px;letter-spacing:.14em;color:var(--gold-hi)}
+.coupon .lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.steps{display:flex;flex-direction:column;gap:10px}
+[hidden]{display:none!important}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+.eyebrow{margin:0;text-align:center;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+@media (prefers-reduced-motion:reduce){#foil{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<main>
+  <img class="logo" src="logo.png" alt="Kerigma Modas">
+
+  <!-- 1. Cadastro -->
+  <section id="s-form" class="card" aria-labelledby="t-form">
+    <p class="eyebrow">✦ Promoção de Natal ✦</p>
+    <h1 id="t-form">Raspe e ganhe de 10% a 20% de desconto</h1>
+    <p class="lead">Neste Natal, a Kerigma Modas preparou um presente para você. Informe seus dados, raspe o cartão e descubra o cupom que você ganhou. Cada pessoa participa uma única vez.</p>
+    <form id="form" novalidate class="steps">
+      <label for="name">Seu nome
+        <input id="name" name="name" autocomplete="name" placeholder="Maria da Silva" maxlength="80" required>
+      </label>
+      <label for="phone">WhatsApp com DDD
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(66) 99999-9999" maxlength="16" required>
+      </label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" id="go" type="submit">Quero raspar</button>
+    </form>
+  </section>
+
+  <!-- 2. Raspadinha + 3. Resultado -->
+  <section id="s-play" class="card" hidden aria-live="polite">
+    <p class="eyebrow">✦ Presente de Natal ✦</p>
+    <h1 id="t-play">Raspe o cartão</h1>
+    <p class="hint" id="hint">Use o dedo ou o mouse sobre a área dourada</p>
+    <div class="scratch" id="scratch">
+      <div class="prize"><small>Seu presente de Natal</small><strong id="pct">10%</strong><span>de desconto</span></div>
+      <canvas id="foil"></canvas>
+    </div>
+    <div id="result" class="steps" hidden>
+      <div class="coupon">
+        <span class="lbl">Seu cupom</span>
+        <span class="code" id="code">KER-000000</span>
+      </div>
+      <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Enviar meu cupom no WhatsApp</a>
+      <p class="fine">Toque no botão para avisar a loja. A mensagem já vai pronta com seu nome e seu cupom. Apresente o código na compra.</p>
+    </div>
+  </section>
+
+  <p class="fine">Kerigma Modas · Natal 2026 · um cupom por pessoa · o resultado fica registrado pela loja.</p>
+</main>
+
+<script>
+/* ============ CONFIGURAÇÃO ============ */
+const CONFIG = {
+  // Cole aqui a URL do Apps Script publicado (veja LEIA-ME.md). Vazio = modo teste local.
+  API_URL: 'https://script.google.com/macros/s/AKfycbwQSwiJ3xukKcWKt38OmGMLcGvGJ5GBYM79JvONyrfx2VRIUTuX0x5HCCckZwsFQYr-_g/exec',
+  // WhatsApp da loja: 55 + DDD + número. Confira se o número tem 9 dígitos.
+  WHATSAPP: '5566992210696',
+  // Usado só no modo teste local (sem API_URL)
+  LOCAL_PRIZES: [10, 12, 15, 18, 20]
+};
+/* ====================================== */
+
+const $ = id => document.getElementById(id);
+const KEY = 'kerigma_raspadinha_v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+
+/* ---------- Telefone ---------- */
+function digits(v){ return String(v).replace(/\D/g,''); }
+function maskPhone(v){
+  let d = digits(v).slice(0,11);
+  if (d.length > 6) return `(${d.slice(0,2)}) ${d.slice(2, d.length === 11 ? 7 : 6)}-${d.slice(d.length === 11 ? 7 : 6)}`;
+  if (d.length > 2) return `(${d.slice(0,2)}) ${d.slice(2)}`;
+  return d;
+}
+$('phone').addEventListener('input', e => { e.target.value = maskPhone(e.target.value); });
+
+/* ---------- Confete ---------- */
+const cv = $('confetti'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+function sizeConfetti(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', sizeConfetti); sizeConfetti();
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cols = ['#e7c872','#b08d3c','#f6e7b4','#ffffff','#7d6226','#d4a64a'];
+  for (let burst=0; burst<3; burst++) setTimeout(() => {
+    for (let i=0;i<90;i++){
+      const ang = (Math.random()*Math.PI) + Math.PI; // para cima
+      const sp = (6 + Math.random()*9) * devicePixelRatio;
+      parts.push({ x: cv.width*(burst===0?.5:burst===1?.2:.8), y: cv.height*.62,
+        vx: Math.cos(ang)*sp, vy: Math.sin(ang)*sp, g: .22*devicePixelRatio,
+        w: (6+Math.random()*6)*devicePixelRatio, h: (3+Math.random()*5)*devicePixelRatio,
+        r: Math.random()*6, vr: (Math.random()-.5)*.4, c: cols[(Math.random()*cols.length)|0], life: 0 });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }, burst*350);
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p => { p.vy += p.g; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr; p.life++;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cx.restore(); });
+  parts = parts.filter(p => p.y < cv.height + 40 && p.life < 260);
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+  if (!raf) cx.clearRect(0,0,cv.width,cv.height);
+}
+
+/* ---------- Neve dourada ---------- */
+(function(){
+  const c = $('snow'), x = c.getContext('2d'); let flakes = [], W = 0, H = 0;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  function size(){ const d = Math.min(devicePixelRatio||1,2); W = c.width = innerWidth*d; H = c.height = innerHeight*d;
+    const n = Math.round(innerWidth/14); flakes = Array.from({length:n}, () => ({ x:Math.random()*W, y:Math.random()*H, r:(.8+Math.random()*2.2)*d, s:(.3+Math.random()*.8)*d, p:Math.random()*6, a:.25+Math.random()*.5 })); }
+  addEventListener('resize', size); size();
+  (function loop(t){ x.clearRect(0,0,W,H);
+    flakes.forEach(f => { f.y += f.s; f.x += Math.sin(t/1500 + f.p)*.4; if (f.y > H+5){ f.y = -5; f.x = Math.random()*W; }
+      x.beginPath(); x.fillStyle = `rgba(231,200,114,${f.a})`; x.arc(f.x,f.y,f.r,0,6.283); x.fill(); });
+    requestAnimationFrame(loop); })(0);
+})();
+
+/* ---------- Sorteio / registro ---------- */
+function localCode(){ const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c='KER-'; for(let i=0;i<6;i++) c+=a[Math.floor(Math.random()*a.length)]; return c; }
+async function requestPlay(name, phone){
+  if (!CONFIG.API_URL){ // modo teste: sorteio local, sem registro central
+    return { ok:true, status:'new', name, percent: CONFIG.LOCAL_PRIZES[Math.floor(Math.random()*CONFIG.LOCAL_PRIZES.length)], code: localCode(), local:true };
+  }
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(CONFIG.API_URL, { method:'POST', body: JSON.stringify({ action:'play', name, phone }), signal: ctl.signal });
+    return await r.json();
+  } finally { clearTimeout(to); }
+}
+
+/* ---------- Fluxo ---------- */
+let state = null;   // { name, phone, percent, code, scratched }
+function waLink(s){
+  const msg = `Olá, Kerigma Modas! Sou ${s.name} e ganhei ${s.percent}% de desconto na Raspadinha de Natal. Meu cupom: ${s.code}. Meu WhatsApp: ${maskPhone(s.phone)}.`;
+  return `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(msg)}`;
+}
+function showPlay(){
+  $('s-form').hidden = true; $('s-play').hidden = false;
+  $('pct').textContent = state.percent + '%';
+  $('code').textContent = state.code;
+  $('wa').href = waLink(state);
+  if (state.scratched) { finishUI(true); } else { setupFoil(); }
+}
+function finishUI(silent){
+  $('foil').classList.add('gone');
+  $('hint').hidden = true;
+  $('result').hidden = false;
+  $('t-play').textContent = silent ? 'Seu cupom já está garantido' : `Feliz Natal, ${state.name.split(' ')[0]}!`;
+  if (!silent){ confetti(); if (navigator.vibrate) navigator.vibrate([60,40,120]); }
+}
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('name').value.trim().replace(/\s+/g,' '), d = digits($('phone').value), err = $('err');
+  err.textContent = '';
+  if (name.length < 2) return err.textContent = 'Digite seu nome.';
+  if (d.length < 10 || d.length > 11) return err.textContent = 'Digite o telefone com DDD, por exemplo (66) 99999-9999.';
+  const btn = $('go'); btn.disabled = true; btn.textContent = 'Sorteando...';
+  try {
+    const res = await requestPlay(name, d);
+    if (!res || !res.ok) throw new Error(res && res.error || 'erro');
+    state = { name: res.name || name, phone: d, percent: res.percent, code: res.code, scratched: res.status === 'existing' };
+    save(state);
+    if (res.status === 'existing') $('t-play').textContent = 'Você já participou';
+    showPlay();
+  } catch (x) {
+    err.textContent = 'Não foi possível sortear agora. Verifique sua internet e tente de novo.';
+  } finally { btn.disabled = false; btn.textContent = 'Quero raspar'; }
+});
+
+/* ---------- Folha raspável ---------- */
+function setupFoil(){
+  const c = $('foil'), box = $('scratch'), ctx = c.getContext('2d', { willReadFrequently:true });
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = c.width = Math.round(box.clientWidth * dpr), H = c.height = Math.round(box.clientHeight * dpr);
+  // folha dourada com brilho e textura
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#8a6c2a'); g.addColorStop(.3,'#e7c872'); g.addColorStop(.5,'#b08d3c'); g.addColorStop(.75,'#f0d98f'); g.addColorStop(1,'#8a6c2a');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  for (let i=0;i<2600;i++){ ctx.fillStyle = `rgba(${Math.random()<.5?'255,245,200':'70,50,10'},${Math.random()*.12})`; ctx.fillRect(Math.random()*W, Math.random()*H, 2*dpr, 2*dpr); }
+  ctx.fillStyle = 'rgba(40,28,4,.75)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `600 ${Math.round(W*.085)}px Cormorant Garamond, serif`;
+  ctx.fillText('RASPE AQUI', W/2, H*.48);
+  ctx.font = `400 ${Math.round(W*.032)}px Jost, sans-serif`;
+  ctx.fillText('KERIGMA MODAS', W/2, H*.64);
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = Math.round(W*.085);
+
+  let down = false, last = null, done = false;
+  const pos = e => { const r = c.getBoundingClientRect(); return { x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height }; };
+  c.onpointerdown = e => { if (done) return; down = true; last = pos(e); c.setPointerCapture(e.pointerId); stroke(last,last);  };
+  c.onpointermove = e => { if (!down || done) return; const p = pos(e); stroke(last,p); last = p; };
+  const up = () => { if (!down) return; down = false;  check(); };
+  c.onpointerup = c.onpointercancel = up;
+  function stroke(a,b){ ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+  let moved = 0;
+  c.addEventListener('pointermove', () => { if (down && ++moved % 25 === 0) check(); });
+  function check(){
+    if (done) return;
+    const step = 12 * dpr | 0, data = ctx.getImageData(0,0,W,H).data; let clear = 0, total = 0;
+    for (let y=0;y<H;y+=step) for (let x=0;x<W;x+=step){ total++; if (data[(y*W+x)*4+3] < 40) clear++; }
+    if (clear/total > .5){ done = true;  state.scratched = true; save(state); finishUI(false); }
+  }
+}
+
+/* ---------- Início: já participou neste aparelho? ---------- */
+const prev = load();
+if (prev && prev.code){
+  state = prev;
+  $('t-play').textContent = 'Você já participou';
+  showPlay();
+}
+</script>
+</body>
+</html>
