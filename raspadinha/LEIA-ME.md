@@ -33,3 +33,6 @@ Na planilha, aba **Participantes**: data/hora, nome, telefone, desconto, código
 
 ## Limite a saber
 O bloqueio é por telefone e por aparelho. Alguém determinado pode usar outro número. Para reduzir, confira na loja o nome e o WhatsApp que chegou na mensagem, e use o código `KER-XXXXXX` uma única vez.
+
+## Cupons da Kyte
+A cliente vê o cupom cadastrado na Kyte (lista em `CONFIG.CUPONS`, no `index.html`), copia e vai para a loja. Se mudar um cupom na Kyte, mude também ali. O código `KER-XXXXXX` da planilha passa a ser o protocolo, enviado na mensagem do WhatsApp.

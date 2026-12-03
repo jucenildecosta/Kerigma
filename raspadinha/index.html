@@ -47,7 +47,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 #foil.gone{opacity:0;pointer-events:none}
 
 .coupon{border:1px dashed var(--gold);border-radius:4px;padding:14px;text-align:center;display:flex;flex-direction:column;gap:4px}
-.coupon .code{font-family:var(--serif);font-size:32px;letter-spacing:.14em;color:var(--gold-hi)}
+.coupon .code{font-family:var(--serif);font-size:clamp(24px,7vw,32px);letter-spacing:.08em;color:var(--gold-hi);user-select:all;overflow-wrap:anywhere}
 .coupon .lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .steps{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
@@ -94,10 +94,13 @@ main{position:relative;z-index:1}
     <div id="result" class="steps" hidden>
       <div class="coupon">
         <span class="lbl">Seu cupom</span>
-        <span class="code" id="code">KER-000000</span>
+        <span class="code" id="code">NATAL10</span>
       </div>
-      <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Enviar meu cupom no WhatsApp</a>
-      <p class="fine">Toque no botão para avisar a loja. A mensagem já vai pronta com seu nome e seu cupom. Apresente o código na compra.</p>
+      <button class="btn" id="copy" type="button">Copiar cupom e ir comprar</button>
+      <p class="fine" id="copymsg" role="status"></p>
+      <a class="btn ghost" id="wa" href="#" target="_blank" rel="noopener">Enviar meu cupom no WhatsApp</a>
+      <p class="fine">Antes de ir comprar, avise a loja pelo WhatsApp. Depois copie o cupom e cole no carrinho do site.</p>
+      <p class="fine"><a id="shop" href="#" style="color:var(--gold-hi)">Ir para a loja</a></p>
     </div>
   </section>
 
@@ -111,6 +114,10 @@ const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwQSwiJ3xukKcWKt38OmGMLcGvGJ5GBYM79JvONyrfx2VRIUTuX0x5HCCckZwsFQYr-_g/exec',
   // WhatsApp da loja: 55 + DDD + número. Confira se o número tem 9 dígitos.
   WHATSAPP: '5566992210696',
+  // Site onde o cliente faz a compra
+  LOJA_URL: 'https://kerigma-modas.kyte.site/pt-BR',
+  // Cupons cadastrados na Kyte, por porcentagem (têm que ser idênticos aos da Kyte)
+  CUPONS: { 10:'NATAL10', 12:'KERNATAL12', 15:'OFFNATAL15', 18:'18NATALOFF', 20:'KERNATAL20OFF' },
   // Usado só no modo teste local (sem API_URL)
   LOCAL_PRIZES: [10, 12, 15, 18, 20]
 };
@@ -186,15 +193,18 @@ async function requestPlay(name, phone){
 }
 
 /* ---------- Fluxo ---------- */
+// cupom da Kyte para a porcentagem sorteada (state.code continua sendo o protocolo da planilha)
+const couponFor = s => CONFIG.CUPONS[Number(s.percent)] || s.code;
 let state = null;   // { name, phone, percent, code, scratched }
 function waLink(s){
-  const msg = `Olá, Kerigma Modas! Sou ${s.name} e ganhei ${s.percent}% de desconto na Raspadinha de Natal. Meu cupom: ${s.code}. Meu WhatsApp: ${maskPhone(s.phone)}.`;
+  const msg = `Olá, Kerigma Modas! Sou ${s.name} e ganhei ${s.percent}% de desconto na Raspadinha de Natal. Meu cupom: ${couponFor(s)} (protocolo ${s.code}). Meu WhatsApp: ${maskPhone(s.phone)}.`;
   return `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(msg)}`;
 }
 function showPlay(){
   $('s-form').hidden = true; $('s-play').hidden = false;
   $('pct').textContent = state.percent + '%';
-  $('code').textContent = state.code;
+  $('code').textContent = couponFor(state);
+  $('shop').href = CONFIG.LOJA_URL;
   $('wa').href = waLink(state);
   if (state.scratched) { finishUI(true); } else { setupFoil(); }
 }
@@ -206,6 +216,24 @@ function finishUI(silent){
   if (!silent){ confetti(); if (navigator.vibrate) navigator.vibrate([60,40,120]); }
 }
 
+/* ---------- Copiar cupom e ir para a loja ---------- */
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  // alternativa para navegadores de dentro do Instagram e aparelhos antigos
+  const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly',''); a.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  a.remove(); return ok;
+}
+$('copy').addEventListener('click', async () => {
+  if (await copyText(couponFor(state))) {
+    $('copymsg').textContent = 'Cupom copiado! Levando você para a loja... Cole no carrinho.';
+    setTimeout(() => { location.href = CONFIG.LOJA_URL; }, 1800);
+  } else {
+    $('copymsg').textContent = 'Não consegui copiar. Segure o dedo sobre o cupom, copie e toque em "Ir para a loja".';
+  }
+});
+
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('name').value.trim().replace(/\s+/g,' '), d = digits($('phone').value), err = $('err');
@@ -216,7 +244,7 @@ $('form').addEventListener('submit', async e => {
   try {
     const res = await requestPlay(name, d);
     if (!res || !res.ok) throw new Error(res && res.error || 'erro');
-    state = { name: res.name || name, phone: d, percent: res.percent, code: res.code, scratched: res.status === 'existing' };
+    state = { name: res.name || name, phone: d, percent: res.percent, code: res.code, scratched: false };
     save(state);
     if (res.status === 'existing') $('t-play').textContent = 'Você já participou';
     showPlay();

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Story Raspadinha de Natal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#b08d3c;--hi:#e7c872;--lo:#7d6226;--text:#f1ead9}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;background:#050505;overflow:hidden}
+.st{position:relative;width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 0%,#241b08 0,#050505 62%);color:var(--text);font-family:'Jost',sans-serif;display:flex;flex-direction:column;align-items:center}
+canvas{position:absolute;inset:0}
+.logo{width:760px;height:420px;margin-top:80px;background:url(logo.png) -20px -135px/800px 800px no-repeat;mix-blend-mode:lighten;position:relative}
+.in{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+.eb{font-size:32px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-top:40px}
+h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:104px;line-height:1;color:var(--hi);margin-top:30px;padding:0 40px;white-space:nowrap}
+h1 em{font-style:normal;display:block;font-size:210px;color:#f6e3a8;line-height:1.02}
+.chances{font-size:34px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-top:64px}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 24px;width:960px;margin-top:34px}
+.tile{width:290px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a1e05;
+ background:linear-gradient(135deg,#8a6c2a 0%,#e7c872 30%,#b08d3c 52%,#f0d98f 78%,#8a6c2a 100%);
+ -webkit-mask:radial-gradient(circle 20px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 20px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+ box-shadow:0 20px 50px #000a;position:relative}
+.tile b{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:112px;line-height:1}
+.tile span{font-size:22px;letter-spacing:.3em;text-transform:uppercase;margin-top:6px;font-weight:500}
+.tile.top{width:604px;background:linear-gradient(135deg,#b08d3c 0%,#f6e3a8 35%,#e7c872 55%,#fff1c2 80%,#b08d3c 100%);filter:drop-shadow(0 0 40px #e7c87266)}
+.tile.top b{font-size:128px}
+.sub{font-size:30px;font-weight:300;margin-top:34px;color:#d9cfb6}
+.cta{position:absolute;bottom:250px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cta .a{font-size:30px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold)}
+.cta .ar{width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-top:36px solid var(--hi)}
+.cta .box{width:560px;height:110px;white-space:nowrap;border:3px dashed var(--gold);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;letter-spacing:.14em;text-transform:uppercase;color:#8d7b4c}
+</style></head>
+<body>
+<div class="st">
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="logo" role="img" aria-label="Kerigma Modas"></div>
+<div class="in">
+  <div class="eb">✦ Promoção de Natal ✦</div>
+  <h1>Raspe e ganhe até<em>20% OFF</em></h1>
+  <div class="chances">✦ 5 chances de ganhar ✦</div>
+  <div class="tiles">
+    <div class="tile"><b>10%</b><span>de desconto</span></div>
+    <div class="tile"><b>12%</b><span>de desconto</span></div>
+    <div class="tile"><b>15%</b><span>de desconto</span></div>
+    <div class="tile"><b>18%</b><span>de desconto</span></div>
+    <div class="tile top"><b>20%</b><span>de desconto · o maior prêmio</span></div>
+  </div>
+  <p class="sub">Um cupom por pessoa · raspe e descubra o seu</p>
+</div>
+<div class="cta"><div class="a">Toque no link</div><div class="ar"></div></div>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let s=1;
+function r(){s=(s*16807)%2147483647;return s/2147483647}
+for(let i=0;i<150;i++){const rad=1+r()*4;x.beginPath();x.fillStyle=`rgba(231,200,114,${.15+r()*.55})`;x.arc(r()*1080,r()*1920,rad,0,6.283);x.fill()}
+</script>
+</body></html>
